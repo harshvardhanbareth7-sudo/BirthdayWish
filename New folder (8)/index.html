@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Happy Birthday Jan ❤️</title>
+<meta name="description" content="A magical birthday surprise for Jan">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===================== AMBIENT BACKGROUND (persists across all scenes) ===================== -->
+<div class="ambient-bg" aria-hidden="true">
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <div class="glow glow-3"></div>
+  <div id="particles" class="particles-layer"></div>
+</div>
+
+<!-- ===================== CANVAS OVERLAYS ===================== -->
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+<canvas id="fireworks-canvas" aria-hidden="true"></canvas>
+
+<!-- ===================== FLOATING MUSIC CONTROL ===================== -->
+<button id="music-toggle" class="music-btn" aria-label="Play background music" title="Play music">
+  <svg viewBox="0 0 24 24" class="icon-play"><path d="M8 5v14l11-7z"/></svg>
+  <svg viewBox="0 0 24 24" class="icon-pause" hidden><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+</button>
+<audio id="bg-music" loop preload="none">
+  <source src="assets/music/music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- ===================== PROGRESS DOTS ===================== -->
+<div class="scene-progress" id="scene-progress" aria-hidden="true"></div>
+
+<main id="app">
+
+  <!-- ===================== SCENE 0 — LOADING SCREEN ===================== -->
+  <section class="scene loading-scene active" id="scene-loading" data-scene="loading">
+    <div class="loading-wrap">
+      <div class="loading-heart">
+        <svg viewBox="0 0 32 29" class="heart-svg">
+          <path d="M16 28.5C16 28.5 1.5 19.9 1.5 9.9C1.5 4.9 5.4 1 10.3 1C13 1 15 2.3 16 4.3C17 2.3 19 1 21.7 1C26.6 1 30.5 4.9 30.5 9.9C30.5 19.9 16 28.5 16 28.5Z"/>
+        </svg>
+      </div>
+      <p class="loading-text" id="loading-line">✨ Preparing your surprise...</p>
+      <div class="loading-bar-track">
+        <div class="loading-bar-fill" id="loading-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SCENE 1 — WELCOME ===================== -->
+  <section class="scene" id="scene-welcome" data-scene="welcome">
+    <div class="glass-card welcome-card reveal-up">
+      <span class="eyebrow">a little something, made with love</span>
+      <h1 class="display-heading">Hey My World <span class="wave">🌎</span></h1>
+      <p class="subtitle">I made something special just for you.</p>
+      <button class="btn-glow" id="start-surprise-btn">
+        <span>🎁 Start the Surprise</span>
+      </button>
+    </div>
+    <div class="sparkle-field" aria-hidden="true"></div>
+  </section>
+
+  <!-- ===================== SCENE 2 — TYPEWRITER STORY ===================== -->
+  <section class="scene" id="scene-story" data-scene="story">
+    <div class="glass-card story-card">
+      <p class="typewriter-text" id="story-text"></p>
+      <button class="btn-ghost next-btn" data-next="story" hidden>Keep going →</button>
+    </div>
+  </section>
+
+  <!-- ===================== SCENE 3 — MEMORY GALLERY ===================== -->
+  <section class="scene" id="scene-gallery" data-scene="gallery">
+    <div class="scene-heading">
+      <span class="eyebrow">little moments, kept safe</span>
+      <h2 class="section-title">Our Memories</h2>
+    </div>
+    <div class="polaroid-line">
+      <figure class="polaroid" style="--rot:-6deg" data-caption="that one night we couldn't stop laughing">
+        <img src="assets/photos/photo1.jpg" alt="Memory one" loading="lazy">
+        <figcaption>that one night we couldn't stop laughing</figcaption>
+      </figure>
+      <figure class="polaroid" style="--rot:4deg" data-caption="sitting on temple steps, world on pause">
+        <img src="assets/photos/photo2.jpg" alt="Memory two" loading="lazy">
+        <figcaption>sitting on temple steps, world on pause</figcaption>
+      </figure>
+      <figure class="polaroid" style="--rot:-3deg" data-caption="mom, you, and a marble palace">
+        <img src="assets/photos/photo3.jpg" alt="Memory three" loading="lazy">
+        <figcaption>mom, you, and a marble palace</figcaption>
+      </figure>
+      <figure class="polaroid" style="--rot:7deg" data-caption="dress-up chaos before the show">
+        <img src="assets/photos/photo4.jpg" alt="Memory four" loading="lazy">
+        <figcaption>dress-up chaos before the show</figcaption>
+      </figure>
+    </div>
+    <button class="btn-ghost next-btn" data-next="gallery">Open your gifts →</button>
+  </section>
+
+  <!-- Lightbox for enlarged photo -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightbox-close" aria-label="Close">✕</button>
+    <figure>
+      <img id="lightbox-img" src="" alt="Enlarged memory">
+      <figcaption id="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
+  <!-- ===================== SCENE 4 — OPEN ME GIFTS ===================== -->
+  <section class="scene" id="scene-gifts" data-scene="gifts">
+    <div class="scene-heading">
+      <span class="eyebrow">tap to unwrap</span>
+      <h2 class="section-title">Open Me 🎁</h2>
+    </div>
+    <div class="gift-grid" id="gift-grid"></div>
+    <button class="btn-ghost next-btn" data-next="gifts" id="gifts-next" hidden>One more thing →</button>
+  </section>
+
+  <!-- ===================== SCENE 5 — FRIENDSHIP QUIZ ===================== -->
+  <section class="scene" id="scene-quiz" data-scene="quiz">
+    <div class="scene-heading">
+      <span class="eyebrow">just for fun</span>
+      <h2 class="section-title">The Friendship Quiz</h2>
+    </div>
+    <div class="glass-card quiz-card" id="quiz-card"></div>
+    <div class="quiz-dots" id="quiz-dots"></div>
+  </section>
+
+  <!-- ===================== SCENE 6 — BALLOONS ===================== -->
+  <section class="scene" id="scene-balloons" data-scene="balloons">
+    <div class="scene-heading">
+      <span class="eyebrow">pop a few</span>
+      <h2 class="section-title">Tap the Balloons</h2>
+    </div>
+    <div class="balloon-field" id="balloon-field"></div>
+    <button class="btn-ghost next-btn" data-next="balloons">Almost there →</button>
+  </section>
+
+  <!-- ===================== SCENE 7 — COUNTDOWN ===================== -->
+  <section class="scene" id="scene-countdown" data-scene="countdown">
+    <div class="countdown-wrap">
+      <p class="eyebrow">get ready...</p>
+      <div class="countdown-number" id="countdown-number">5</div>
+    </div>
+  </section>
+
+  <!-- ===================== SCENE 8 — BIRTHDAY CAKE ===================== -->
+  <section class="scene" id="scene-cake" data-scene="cake">
+    <div class="scene-heading">
+      <span class="eyebrow">tap the cake to light it up</span>
+      <h2 class="section-title">Make A Wish</h2>
+    </div>
+    <div class="cake-wrap" id="cake-wrap">
+      <svg viewBox="0 0 240 220" class="cake-svg" id="cake-svg">
+        <ellipse cx="120" cy="205" rx="95" ry="12" fill="rgba(0,0,0,0.08)"/>
+        <rect x="30" y="140" width="180" height="55" rx="14" fill="url(#cakeBase)"/>
+        <rect x="50" y="95" width="140" height="55" rx="14" fill="url(#cakeMid)"/>
+        <rect x="72" y="55" width="96" height="50" rx="12" fill="url(#cakeTop)"/>
+        <path d="M30 150 q15 -10 30 0 t30 0 t30 0 t30 0 t30 0 v10 h-150z" fill="#fff" opacity="0.55"/>
+        <path d="M50 105 q12 -8 24 0 t24 0 t24 0 t24 0 v8 h-96z" fill="#fff" opacity="0.55"/>
+        <g id="candle-1" class="candle" data-lit="false">
+          <rect x="82" y="35" width="6" height="22" rx="2" fill="#fff"/>
+          <g class="flame"><ellipse cx="85" cy="30" rx="5" ry="8" fill="#FFD36E"/><ellipse cx="85" cy="32" rx="2.5" ry="4" fill="#FFF3D6"/></g>
+        </g>
+        <g id="candle-2" class="candle" data-lit="false">
+          <rect x="117" y="30" width="6" height="27" rx="2" fill="#fff"/>
+          <g class="flame"><ellipse cx="120" cy="25" rx="5" ry="8" fill="#FFD36E"/><ellipse cx="120" cy="27" rx="2.5" ry="4" fill="#FFF3D6"/></g>
+        </g>
+        <g id="candle-3" class="candle" data-lit="false">
+          <rect x="152" y="35" width="6" height="22" rx="2" fill="#fff"/>
+          <g class="flame"><ellipse cx="155" cy="30" rx="5" ry="8" fill="#FFD36E"/><ellipse cx="155" cy="32" rx="2.5" ry="4" fill="#FFF3D6"/></g>
+        </g>
+        <defs>
+          <linearGradient id="cakeBase" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#F6C9D6"/><stop offset="1" stop-color="#E8A9C0"/>
+          </linearGradient>
+          <linearGradient id="cakeMid" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#EAD1F5"/><stop offset="1" stop-color="#D9B3EE"/>
+          </linearGradient>
+          <linearGradient id="cakeTop" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#FBE3EC"/><stop offset="1" stop-color="#F3C6DB"/>
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <button class="btn-glow wish-btn" id="wish-btn" hidden>💖 Make A Wish</button>
+  </section>
+
+  <!-- ===================== SCENE 9 — FINAL LETTER ===================== -->
+  <section class="scene" id="scene-letter" data-scene="letter">
+    <div class="glass-card story-card letter-card">
+      <p class="typewriter-text" id="letter-text"></p>
+      <button class="btn-ghost next-btn" data-next="letter" hidden>Continue →</button>
+    </div>
+  </section>
+
+  <!-- ===================== SCENE 10 — FINAL PAGE ===================== -->
+  <section class="scene" id="scene-final" data-scene="final">
+    <div class="final-wrap">
+      <h1 class="final-heading">🎉 HAPPY BIRTHDAY JAN <span class="heart-pulse">❤️</span></h1>
+      <p class="final-sub">Here's to more laughter, more memories, and forever being each other's favourite place.</p>
+      <button class="btn-glow" id="replay-btn">Replay Surprise</button>
+    </div>
+  </section>
+
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
